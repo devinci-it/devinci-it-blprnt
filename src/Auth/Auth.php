@@ -47,12 +47,12 @@ class Auth
 
     public function attempt(array $credentials): AuthResult
     {
-        AuthLogger::debug('Handling auth attempt', $credentials);
+        AuthLogger::debug('Handling auth attempt', ['username' => $credentials['username'] ?? null]);
         $this->session->start();
         $input = $this->extractCredentials($credentials);
         $user = $this->authenticator->attempt($input, null);
         if (!$user) {
-            AuthLogger::error('Auth failed', $input);
+            AuthLogger::error('Auth failed', ['username' => $input['username'] ?? null]);
             return new AuthResult(false, null, 'Invalid credentials');
         }
         $this->session->regenerate();

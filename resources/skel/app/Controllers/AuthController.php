@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use DevinciIT\Blprnt\Core\Controller;
+use DevinciIT\Blprnt\Core\Response;
 use DevinciIT\Blprnt\Auth\Auth;
 use DevinciIT\Blprnt\Support\RedirectIntended;
 
@@ -36,9 +37,9 @@ class AuthController extends Controller
         error_log('AuthController::login() result: ' . var_export($result, true));
 
         if ($result instanceof \DevinciIT\Blprnt\Core\AuthResult && $result->success) {
-            // Clear intended URL before redirecting
-            \DevinciIT\Blprnt\Support\RedirectIntended::forget();
-            $intended = \DevinciIT\Blprnt\Support\RedirectIntended::get();
+            // Read the intended URL, then clear it before redirecting
+            $intended = RedirectIntended::get();
+            RedirectIntended::forget();
             if ($intended && $intended !== '/login') {
                 redirect($intended);
             }
@@ -79,17 +80,16 @@ class AuthController extends Controller
             // Fallback: parse as form-urlencoded
             parse_str($raw, $input);
         }
-        // DEBUG: Log input received by API
-        error_log('apiLogin raw input: ' . $raw);
-        error_log('apiLogin parsed input: ' . var_export($input, true));
         $auth = Auth::make()
             ->fields(['username', 'password'])
             ->useTokens(true);
 
-        $auth->handle($input);
+        $result = $auth->attempt($input);
 
-        header('Content-Type: application/json');
-        echo json_encode(['success' => true]);
-        exit;
+        if (!$result->success) {
+            return Response::json(['success' => false, 'error' => 'Invalid credentials'], 401);
+        }
+
+        return Response::json(['success' => true]);
     }
 }

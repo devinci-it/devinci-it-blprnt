@@ -12,11 +12,11 @@ class AuthMiddleware
     protected Auth $auth;
 
     /**
-     * Inject Auth instance
+     * Auth may be injected; defaults to Auth::make() for class-string use
      */
-    public function __construct(Auth $auth)
+    public function __construct(?Auth $auth = null)
     {
-        $this->auth = $auth;
+        $this->auth = $auth ?? Auth::make();
     }
 
     /**
@@ -30,8 +30,8 @@ class AuthMiddleware
             return $next($request);
         }
 
-        // Check token (e.g., from header or query)
-        if ($this->auth->validateToken($request)) {
+        // Check bearer token from the Authorization header
+        if ($this->auth->validateToken($this->bearerToken())) {
             return $next($request);
         }
 
@@ -39,5 +39,12 @@ class AuthMiddleware
         http_response_code(401);
         echo 'Unauthorized';
         exit;
+    }
+
+    protected function bearerToken(): ?string
+    {
+        $header = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
+
+        return preg_match('/^Bearer\s+(\S+)$/i', $header, $matches) ? $matches[1] : null;
     }
 }

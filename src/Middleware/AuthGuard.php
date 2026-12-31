@@ -3,6 +3,7 @@
 namespace DevinciIT\Blprnt\Middleware;
 
 use DevinciIT\Blprnt\Auth\Auth;
+use DevinciIT\Blprnt\Support\RedirectIntended;
 
 class AuthGuard
 {
@@ -18,7 +19,7 @@ class AuthGuard
         if (!$auth->check()) {
             // Store intended URL for redirect after login
             $intended = method_exists($request, 'uri') ? $request->uri() : ($request['path'] ?? '/');
-            $auth->session->set('intended_url', $intended);
+            RedirectIntended::set($intended);
             redirect('/login');
         }
 

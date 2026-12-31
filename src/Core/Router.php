@@ -40,8 +40,8 @@ class Router
         $previousMiddleware = $this->groupMiddleware;
         $previousPrefix = $this->groupPrefix;
 
-        $this->groupMiddleware = $opts['middleware'] ?? [];
-        $this->groupPrefix = $opts['prefix'] ?? '';
+        $this->groupMiddleware = array_merge($previousMiddleware, $opts['middleware'] ?? []);
+        $this->groupPrefix = $previousPrefix . ($opts['prefix'] ?? '');
 
         $callback($this);
 
